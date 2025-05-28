@@ -1,0 +1,356 @@
+---
+title: "Slingshot_All_comparison"
+author: "Skim"
+date: "11/12/2024"
+output: html_document
+---
+
+[ref](https://bioconductor.org/packages/devel/bioc/vignettes/slingshot/inst/doc/vignette.html)
+
+Slingshot 2 step: 1) minimum spanning tree (MST) and 2) fitting simultaneous principal curves to describe each lineage. These two steps can be run separately with the **getLineages** and **getCurves (a smooth curve)** functions, or together with the wrapper function, slingshot
+
+[extend ref](https://github.com/kstreet13/slingshot/issues/140)
+
+
+
+```{r}
+library(SingleCellExperiment)
+library(slingshot, quietly = FALSE)
+library(dplyr)
+library(Seurat)
+library(SeuratDisk)
+library(RColorBrewer)
+library(ggplot2)
+
+library(ggbeeswarm)
+
+```
+
+```{r}
+#WT only
+
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce_cc_remove_cc_bin_B_WT_only.rds")
+counts(sce) <- assay(sce, "X")
+
+sce <- slingshot(sce, reducedDim = 'UMAP',
+                 #extend = "n"
+                 #maxit = 100,
+                 #stretch = 0,
+                 thresh = 1
+                 )
+
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+sce$Annotation_2nd <- factor(sce$Annotation_2nd, levels = c("Def_HSC", "MPP", "LMPP", "CLP_ELP", "Pre_ProB", "Early_ProB", "Late_ProB", "Large_PreB", "Small_PreB", "Immature_B"))
+
+clustering <- sce$Annotation_2nd
+```
+
+
+```{r}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce_cc_remove_cc_bin_B_only.rds")
+counts(sce) <- assay(sce, "X")
+
+sce <- slingshot(sce, reducedDim = 'UMAP',
+                 #extend = "n"
+                 #maxit = 100,
+                 #stretch = 0,
+                 thresh = 0.5
+                 )
+
+sce <- slingshot(sce, clusterLabels = 'Annotation_2nd', start.clus = "Def_HSC",  reducedDim = 'UMAP',
+                 thresh = 25, stretch = 1, omega_scale = 100)
+
+
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+
+class(dimred)
+
+sce$Annotation_2nd <- factor(sce$Annotation_2nd, levels = c("Def_HSC", "MPP", "LMPP", "Pre_ProB", "Early_ProB", "Late_ProB", "Large_PreB", "Small_PreB", "Immature_B"))
+
+clustering <- sce$Annotation_2nd
+
+slingshot_df <- data.frame(colData(sce))
+slingshot_df$Annotation_2nd <- factor(slingshot_df$Annotation_2nd, levels = c("Def_HSC", "MPP", "LMPP", "CLP_ELP", 'Pre_ProB', "Early_ProB", "Late_ProB", "Large_PreB", "Small_PreB", "Immature_B")) 
+
+ggplot(slingshot_df, aes(x = slingPseudotime_1, y = Annotation_2nd,
+                         colour = Annotation_2nd)) +
+  geom_quasirandom(groupOnX = FALSE) + theme_classic()
+
+
+max(slingshot_df$slingPseudotime_1) # 26.42689
+min(slingshot_df$slingPseudotime_1) # 0
+
+slingshot_df$pseudotime = 1 * slingshot_df$slingPseudotime_1
+slingshot_df$pseudotime_scale = (slingshot_df$pseudotime + 0) / 26.42689
+#slingshot_df$pseudotime_scale = slingshot_df$pseudotime / 26.42689
+
+write.csv(slingshot_df, "/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce_cc_remove_cc_bin_B_only_slingshot.csv")
+
+
+```
+
+```{r}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce.rds")
+counts(sce) <- assay(sce, "X")
+
+
+
+# two lines
+sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC", end.clus = c("ImmatureB"), reducedDim = 'UMAP')
+
+
+sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC", end.clus = c("ImmatureB"), reducedDim = 'UMAP', 
+                 #extend = "n",
+                 omega = TRUE, omega_scale = 1000,
+                 ##shrink = 0,
+                 #maxit = 30
+                 #stretch = 1,
+                 #thresh = 5
+                 )
+
+sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC",  reducedDim = 'UMAP')
+
+sce <- slingshot(sce, clusterLabels = 'Annotation', end.clus = "ImmatureB",  reducedDim = 'UMAP')
+
+sce <- slingshot(sce, clusterLabels = 'Annotation', end.clus = "Large_PreB",  reducedDim = 'UMAP')
+
+
+
+
+sce <- slingshot(sce, clusterLabels = 'Annotation_2nd', reducedDim = 'UMAP')
+
+
+  
+# one line
+# if no clustering results are provided, it is assumed that all cells are part of the same cluster and a single curve will be constructed.
+sce <- slingshot(sce, reducedDim = 'UMAP')
+
+sce <- slingshot(sce, reducedDim = 'UMAP',
+                 #extend = "n"
+                 #maxit = 100,
+                 #stretch = 0,
+                 thresh = 0.5
+                 )
+
+
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+
+```
+
+```{r}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce.rds")
+
+
+counts(sce) <- assay(sce, "X")
+# two lines
+#sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC", end.clus = c("ImmatureB"), reducedDim = 'UMAP')
+
+sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC",  reducedDim = 'X_scVI')
+
+
+# one line
+sce <- slingshot(sce, reducedDim = 'X_scVI')
+
+```
+
+
+```{r}
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+
+class(dimred)
+clustering <- sce$Annotation
+
+clustering2 <- sce$Annotation %>% as.vector()
+
+dimred <- cbind(dimred, clustering2)
+head(dimred)
+
+
+dimred$clustering <- sce$Annotation
+dimred[,3] <- <- sce$Annotation
+sce$Annotation
+dim(dimred)
+
+pal <- c(RColorBrewer::brewer.pal(9, "Set1"), RColorBrewer::brewer.pal(8, "Set2"))
+par(mfrow=c(1,2))
+plot(dimred[,1:2], col = pal[clustering],  cex=.5,pch = 16)
+```
+```{r}
+lines(SlingshotDataSet(sce), lwd=2, col='black')
+```
+
+```{r}
+for(i in levels(clustering)){ 
+  text( mean(dimred[clustering==i,1]),
+        mean(dimred[clustering==i,2]), labels = i,font = 2) }
+
+
+plot(dimred, col = pal[clustering],  pch = 16)
+lines(SlingshotDataSet(sce), lwd=2, col='black')
+plot(dimred, col = pal[clustering],  pch = 16)
+lines(SlingshotDataSet(sce), lwd=2, col='black')
+
+```
+
+
+```{r}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce.rds")
+counts(sce) <- assay(sce, "X")
+
+table(sce$Origin)
+
+In_vitro <- sce[, sce$Origin == 'cultured']
+In_vitro <- slingshot(In_vitro, clusterLabels = 'Annotation', start.clus = "HSC", end.clus = c("ImmatureB"), reducedDim = 'UMAP')
+dimred <- reducedDims(In_vitro)$UMAP
+clustering <- In_vitro$Annotation
+
+In_vitro <- sce[, sce$Origin == 'cultured']
+In_vitro <- slingshot(In_vitro, clusterLabels = 'Annotation', end.clus = "ImmatureB", reducedDim = 'UMAP')
+dimred <- reducedDims(In_vitro)$UMAP
+clustering <- In_vitro$Annotation
+
+In_vitro <- sce[, sce$Origin == 'cultured']
+In_vitro <- slingshot(In_vitro,  reducedDim = 'UMAP')
+dimred <- reducedDims(In_vitro)$UMAP
+clustering <- In_vitro$Annotation
+
+fetal <- sce[, sce$Origin == 'fetal']
+fetal <- slingshot(fetal, clusterLabels = 'Annotation',  start.clus = "HSC", end.clus = "ImmatureB", reducedDim = 'UMAP')
+dimred <- reducedDims(fetal)$UMAP
+clustering <- fetal$Annotation
+
+fetal <- sce[, sce$Origin == 'fetal']
+fetal <- slingshot(fetal, clusterLabels = 'Annotation',  end.clus = "ImmatureB", reducedDim = 'UMAP')
+dimred <- reducedDims(fetal)$UMAP
+clustering <- fetal$Annotation
+
+fetal <- sce[, sce$Origin == 'fetal']
+fetal <- slingshot(fetal, reducedDim = 'UMAP')
+dimred <- reducedDims(fetal)$UMAP
+clustering <- fetal$Annotation
+
+
+adult <- sce[, sce$Origin == 'adult']
+adult <- slingshot(adult, clusterLabels = 'Annotation',  start.clus = "HSC", end.clus = "ImmatureB", reducedDim = 'UMAP')
+dimred <- reducedDims(adult)$UMAP
+clustering <- adult$Annotation
+
+adult <- sce[, sce$Origin == 'adult']
+adult <- slingshot(adult, clusterLabels = 'Annotation',  end.clus = "ImmatureB", reducedDim = 'UMAP')
+dimred <- reducedDims(adult)$UMAP
+clustering <- adult$Annotation
+
+adult <- sce[, sce$Origin == 'adult']
+adult <- slingshot(adult, reducedDim = 'UMAP')
+dimred <- reducedDims(adult)$UMAP
+clustering <- adult$Annotation
+```
+
+
+
+## remove cc genes with other cell types
+
+```{r}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce_cc_remove.rds")
+counts(sce) <- assay(sce, "X")
+sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC", end.clus = c("ImmatureB"), reducedDim = 'UMAP')
+sce <- slingshot(sce, reducedDim = 'UMAP')
+
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+clustering <- sce$Annotation
+```
+
+
+## remove cc genes with other cell types + cc bin
+
+```{r}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce_cc_remove_cc_bin.rds")
+counts(sce) <- assay(sce, "X")
+sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC", end.clus = c("ImmatureB"), reducedDim = 'UMAP')
+sce <- slingshot(sce, reducedDim = 'UMAP')
+
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+clustering <- sce$Annotation
+
+
+
+```
+
+## B only remove cc genes 
+
+```{r}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce_cc_remove_B_only.rds")
+counts(sce) <- assay(sce, "X")
+sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC", end.clus = c("ImmatureB"), reducedDim = 'UMAP')
+sce <- slingshot(sce, reducedDim = 'UMAP')
+
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+clustering <- sce$Annotation
+```
+
+## B only remove cc genes + cc bin
+
+```{r}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_B_lineage_slingshot_sce_cc_remove_cc_bin_B_only.rds")
+counts(sce) <- assay(sce, "X")
+#sce <- slingshot(sce, clusterLabels = 'Annotation', start.clus = "HSC", end.clus = c("ImmatureB"), reducedDim = 'UMAP')
+sce <- slingshot(sce, clusterLabels = 'Annotation', end.clus = c("ImmatureB"), reducedDim = 'UMAP', thresh = 0.5, omega_scale = 100)
+
+sce <- slingshot(sce, reducedDim = 'UMAP', 
+                 #thresh = 1
+                 thresh = 0.5)
+
+table(sce$Annotation_Origin_Experimental_models)
+
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+clustering <- sce$Annotation
+
+
+# In vitro
+In_vitro <- sce[, sce$Origin == 'nan']
+In_vitro <- slingshot(In_vitro,  reducedDim = 'UMAP',
+                      thresh = 1)
+dimred <- reducedDims(In_vitro)$UMAP
+clustering <- In_vitro$Annotation
+
+# fetal
+fetal <- sce[, sce$Origin == 'fetal']
+fetal <- slingshot(fetal,  reducedDim = 'UMAP')
+dimred <- reducedDims(fetal)$UMAP
+clustering <- fetal$Annotation
+
+# adult
+adult <- sce[, sce$Origin == 'adult']
+adult <- slingshot(adult,  reducedDim = 'UMAP')
+dimred <- reducedDims(adult)$UMAP
+clustering <- adult$Annotation
+
+```
+
+
+```{r pressure, echo=FALSE}
+sce <- readRDS(paste0("/lustre/scratch126/cellgen/team292/rv6/merged_lognormalized_HSC_Naive_B_In_house_scVI_inputsling.rds"))
+filtered_cells <- sce[, sce$Study2 == 'Adult']
+counts(filtered_cells) <- assay(filtered_cells, "X")
+data <- slingshot(filtered_cells, clusterLabels = 'B_Roser1v2', start.clus = "Def_HSC", end.clus = c("Pre_Naive_B"), reducedDim = 'UMAP')
+```
+
+```{r}
+
+sce_obj <- readRDS("/nfs/team292/sk27/exp_Roser_VB_2nd/merged_D0_5_7_14_21/merged_D0_5_7_14_21_B_lineage_filtered_sce_slingshot.rds")
+slo <- readRDS("/nfs/team292/sk27/exp_Roser_VB_2nd/merged_D0_5_7_14_21/merged_D0_5_7_14_21_B_lineage_filtered_sce_slingshot_only.rds")
+
+plot(reducedDims(sce_obj)$PCA, col = brewer.pal(9,'Set1')[sce_obj$majority_voting_reference_Final], pch=16)
+lines(SlingshotDataSet(sce_obj), lwd=2, col='black')
+legend("bottomright", legend = c("MPP", "ELP", "Pre_ProB", "Large_PreB","Small_PreB", "Immature_B", "Pre_Naive_B"), col = 1:7, pch = 19, bty = "n")
+
+
+```

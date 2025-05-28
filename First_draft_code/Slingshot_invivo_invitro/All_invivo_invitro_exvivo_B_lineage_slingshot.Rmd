@@ -1,0 +1,40 @@
+---
+title: "exvivo_and_invitro"
+author: "Skim"
+date: "18/12/2024"
+output: html_document
+---
+
+```{r}
+library(SingleCellExperiment)
+library(slingshot, quietly = FALSE)
+library(dplyr)
+library(Seurat)
+library(SeuratDisk)
+library(RColorBrewer)
+library(ggplot2)
+
+library(ggbeeswarm)
+
+```
+
+```{r cars}
+sce <- readRDS("/lustre/scratch126/cellgen/team292/sk27/whole_merged/merged_Invivo_invitro_exvivo_B_lineage_slingshot_sce.rds")
+counts(sce) <- assay(sce, "X")
+
+sce <- slingshot(sce,  reducedDim = 'UMAP', thresh = 0.5)
+
+
+dimred <- reducedDims(sce)$UMAP
+dimred <- cbind(dimred, row.names(dimred))
+
+class(dimred)
+clustering <- sce$Annotation
+```
+
+
+```{r pressure, echo=FALSE}
+
+
+```
+
