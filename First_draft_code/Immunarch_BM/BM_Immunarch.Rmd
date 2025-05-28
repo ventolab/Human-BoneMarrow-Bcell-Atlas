@@ -1,0 +1,308 @@
+---
+title: "Immunarch"
+author: "Skim"
+date: "31/07/2024"
+output: html_document
+---
+
+* circos plots = https://immunarch.com/reference/vis_circos.html?q=circos
+* circos plots customize = https://github.com/immunomind/immunarch/issues/103
+* Diversity estimation = https://immunarch.com/articles/web_only/v6_diversity.html
+* Data loading = https://cran.r-project.org/web/packages/immunarch/vignettes/v2_data.html
+
+
+
+```{r setup, include=FALSE}
+library(immunarch)
+library(stringr)
+library(circlize)
+```
+
+
+```{r}
+check <- read.csv("/nfs/team292/sk27/HCA_Immdef/immunarch/HCA_Immdef14191098/HCA_Immdef14191098.tsv", sep = "\t")
+length(unique(check$cdr3_aa))
+
+```
+
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:23 LEAP_BMrna14005628_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:27 LEAP_BMrna14339331_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:37 LEAP_BMrna14339332_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:38 LEAP_BMrna14527634_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:38 LEAP_BMrna14527635_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:39 LEAP_BMrna14566625_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:39 LEAP_BMrna14566627_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:39 LEAP_BMrna14566628_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:40 LEAP_BMrna14738945_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:40 LEAP_BMrna14738946_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:41 LEAP_BMrna14738951_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:41 LEAP_BMrna14738952_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:45 LEAP_BMrna14752937_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:45 LEAP_BMrna14752938_In_vitro
+drwxr-sr-x 1 21441 15008   49 Aug 12 09:46 LEAP_BMrna14753033_In_vitro
+
+```{r}
+df = as_tibble(data.frame(Sample = c("HCA_Immdef14191098", "HCA_Immdef14191099", "HCA_Immdef14524446", "HCA_Immdef14524447", "HCA_Immdef14566913", "HCA_Immdef14566914",
+                                     "LEAP_BMrna13238426", "LEAP_BMrna13238427", "LEAP_BMrna13238428", "LEAP_BMrna13238429", "LEAP_BMrna13238430",
+                                     "LEAP_BMrna13238431","LEAP_BMrna13238432","LEAP_BMrna13238433","LEAP_BMrna13238434","LEAP_BMrna13238435","LEAP_BMrna13238436","LEAP_BMrna13238437","LEAP_BMrna13238438",
+                                     "WSSS_F_Imm10014574", "WSSS_F_Imm10014584", "WSSS_F_Imm10014585", "WSSS_F_Imm10014583", "WSSS_F_Imm10014577", "WSSS_F_Imm10014578", "WSSS_F_Imm10014569", "WSSS_F_Imm10014565",
+                                     "LEAP_BMrna14005628_In_vitro", "LEAP_BMrna14339331_In_vitro", "LEAP_BMrna14339332_In_vitro", "LEAP_BMrna14527634_In_vitro", "LEAP_BMrna14527635_In_vitro",
+                                     "LEAP_BMrna14566625_In_vitro", "LEAP_BMrna14566627_In_vitro", "LEAP_BMrna14566628_In_vitro", "LEAP_BMrna14738945_In_vitro", "LEAP_BMrna14738946_In_vitro",
+                                     "LEAP_BMrna14738951_In_vitro", "LEAP_BMrna14738952_In_vitro", "LEAP_BMrna14752937_In_vitro", "LEAP_BMrna14752938_In_vitro", "LEAP_BMrna14753033_In_vitro"),
+                Donor_ID = c("Adult1", "Adult1", "Adult2", "Adult2", "Adult3", "Adult3", 
+                             "Hrv186", "Hrv186", "Hrv186","Hrv187", "Hrv187", "Hrv190", "Hrv189",
+                             "Hrv190", 'Hrv189' , 'Hrv191', 'Hrv192', 'Hrv191', 'Hrv192',
+                             "F45", "F51", "F51", "F51", "F50", "F50", "F41", "F29", 
+                             "TC16F", "TC3", "TC3", "TC8", "Zandstra",
+                             "TC10", "TC8", "TC10", "TC27E", "TC4",
+                             "TC27E", "Other", "TC4", "TC4", "TC4"),
+                Study = c("Adult", "Adult", "Adult", "Adult", "Adult", "Adult",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal",
+                          "In_vitro","In_vitro","In_vitro","In_vitro","In_vitro",
+                          "In_vitro","In_vitro","In_vitro","In_vitro","In_vitro",
+                          "In_vitro","In_vitro","In_vitro","In_vitro","In_vitro")))
+
+
+#as_tibble(data.frame(Sample = c("immunoseq1", "immunoseq2", "immunoseq3"), stringsAsFactors = F))
+df
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/immunarch/metadata.txt", sep = "\t", row.names = FALSE)
+
+```
+
+```{r}
+#file_path = "/nfs/team292/sk27/HCA_Immdef/immunarch/HCA_Immdef14191098_BCR/"
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/immunarch/")
+immdata_10x <- repLoad(file_path)
+
+
+immdata_10x$meta
+```
+
+
+
+```{r, fig.width=12, fig.height=12}
+print(colnames(immdata_10x$data[[1]]))
+immdata_10x$data[[1]]
+```
+
+```{r}
+table(immdata_10x$data[[1]]$Clones)
+
+length(unique(immdata_10x$data[[1]]$CDR3.aa))
+```
+
+```{r}
+exp_clone <- repExplore(immdata_10x$data, .method = "clones")
+exp_clone
+vis(exp_clone)
+exp_clone
+```
+
+```{r}
+exp_vol <- repExplore(immdata_10x$data, .method = "volume")
+p1 <- vis(exp_vol, .by = c("Study"), .meta = immdata_10x$meta)
+p2 <- vis(exp_vol)
+exp_vol
+p2
+```
+
+
+* we find the highest degree of clonal overlap between samples of the same individual and considerable overlap between matched donor and recipient samples as indicated by the Morisita score (see Supplementary Figure S3A). There is no overlap between samples of different pairs, suggesting that these results are not dominated by public clonotypes. 
+
+```{r, fig.width=14, fig.height=14}
+#data(immdata) 
+#colnames(immdata$data$`A2-i129`)
+
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+vis(imm_ov2, .text.size = 3, .signif.digits = 2)
+#imm_ov2
+```
+
+```{r, fig.width=12, fig.height=12}
+ov <- repOverlap(immdata_10x$data)
+#vis(ov, .plot = "circos")
+
+vis_genus <- function(x, title="", ...) {
+# require("stringr", "circlize")
+V <- sort(unique(unlist(strsplit(paste(x$V.name, collapse=","), ","))))
+J <- sort(unique(unlist(strsplit(paste(x$J.name, collapse=","), ","))))
+
+# create and fill matrix of pairwise with sum(Clones)
+mat <- matrix(nrow = length(J), ncol = length(V))
+colnames(mat) <- V
+rownames(mat) <- J
+for (j in seq(1:length(J))) {
+  for (v in seq(1:length(V))) {
+  sub <- x[(str_detect(x$V.name, V[[v]], negate = FALSE) & 
+               str_detect(x$J.name, J[[j]], negate = FALSE)),]
+  mat[j,v] <- sum(sub$Clones)
+  }
+}
+
+# convert to proportions / fraction of total
+mat <- mat/sum(mat)
+
+# reorder by V and J decreasing order (left to right)
+vmax <- colSums(mat)
+jmax <- rowSums(mat) 
+mat2 <- mat[order(jmax, decreasing = FALSE), order(vmax, decreasing = TRUE)]
+
+# use circlize
+chordDiagram(mat2, annotationTrack = "grid", ...)
+
+# add legends
+circos.track(track.index = 1, panel.fun = function(x, y) {
+  circos.text(CELL_META$xcenter, 
+              CELL_META$ylim[1], 
+              CELL_META$sector.index, 
+              facing = "clockwise", 
+              niceFacing = TRUE,
+              adj = c(-0.25, 0.5))
+}, bg.border = NA)
+
+# add title
+title(title)
+}
+vis_genus(immdata_10x$data[[1]], title="check")
+```
+
+```{r}
+imm_gu <- geneUsage(immdata_10x$data, "hs.trbv", .norm = T)
+imm_gu
+```
+
+```{r, fig.width=24, fig.height=8}
+imm_gu$Names 
+imm_gu_sub <- imm_gu[-grep(",", imm_gu$Names ), ]
+
+imm_gu_sub_H <- imm_gu_sub[grep("IGHV1|IGHV2|IGHV3|IGHV4|IGHV5|IGHV6", imm_gu_sub$Names ), ]
+vis(imm_gu_sub_H, .by = "Study", .meta = immdata_10x$meta)  + theme_minimal() + theme(axis.text.x = element_text(size = 20, angle = 90, vjust = 0.5, hjust = 1),
+                                             axis.text.y = element_text(size = 20))
+
+
+```
+
+
+
+
+
+
+```{r, fig.width=20, fig.height=8}
+#imm_gu$Names 
+imm_gu_sub_K <- imm_gu_sub[grep(c("IGKV1|IGKV2|IGKV3|IGKV4|IGKV5|IGKV6"), imm_gu_sub$Names ), ]
+
+#imm_gu_sub_H <- imm_gu_sub[grep("IGHV1", imm_gu_sub$Names ), ]
+vis(imm_gu_sub_K, .by = "Study", .meta = immdata_10x$meta)  + theme_minimal() + theme(axis.text.x = element_text(size = 20, angle = 90, vjust = 0.5, hjust = 1),
+                                             axis.text.y = element_text(size = 20))
+
+
+```
+
+
+
+
+```{r, fig.width=25, fig.height=8}
+#imm_gu$Names 
+imm_gu_sub_L <- imm_gu_sub[grep(c("IGLV1|IGLV2|IGLV3|IGLV4|IGLV5|IGLV6|IGLV7|IGLV8|IGLV9"), imm_gu_sub$Names ), ]
+
+#imm_gu_sub_H <- imm_gu_sub[grep("IGHV1", imm_gu_sub$Names ), ]
+vis(imm_gu_sub_L, .by = "Study", .meta = immdata_10x$meta)  + theme_minimal() + theme(axis.text.x = element_text(size = 20, angle = 90, vjust = 0.5, hjust = 1),
+                                             axis.text.y = element_text(size = 20))
+
+
+
+```
+
+```{r, fig.width=40, fig.height=7}
+#imm_gu$Names 
+imm_gu_sub_L <- imm_gu_sub[grep(c("IGLV4|IGLV5|IGLV6|IGLV7|IGLV8|IGLV9"), imm_gu_sub$Names ), ]
+
+#imm_gu_sub_H <- imm_gu_sub[grep("IGHV1", imm_gu_sub$Names ), ]
+vis(imm_gu_sub_L, .by = "Study", .meta = immdata_10x$meta)  + theme_minimal() + theme(axis.text.x = element_text(size = 20, angle = 90, vjust = 0.5, hjust = 1),
+                                             axis.text.y = element_text(size = 20))
+
+
+
+
+```
+
+
+```{r, fig.width=10, fig.height=10}
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+vis(imm_gu_js, .title = "Gene usage JS-divergence", .leg.title = "JS", .text.size = 1.5)
+```
+
+```{r, fig.width=10, fig.height=10}
+
+imm_gu_js_study <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+vis(imm_gu_js, .by = "Study", .meta = immdata_10x$meta , .title = "Gene usage JS-divergence", .leg.title = "JS", .text.size = 1.5)
+```
+
+
+```{r}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+vis(div_div)
+```
+
+
+* Decrease in repertoire complexity from donors to recipients as measured by the inverse Simpson score.
+* Comparing repertoire diversity between cells of donors and recipients, as measured by the inverse Simpson score (Figure 3A), we detected a significant decrease of the recipients’ repertoire diversity. 
+
+```{r}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+div_hill <- repDiversity(immdata_10x$data, "div")
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+p2 <- vis(div_hill, .by = "Study", .meta = immdata_10x$meta)
+p1
+```
+
+
+```{r}
+p2
+```
+
+
+
+
+```{r, fig.width= 18, fig.height= 6}
+exp_len <- repExplore(immdata_10x$data, .method = "len", .col = "aa")
+vis(exp_len, .by = c("Study"), .meta = immdata_10x$meta)
+```
+
+
+```{r}
+length(unique(immdata_10x$data[[1]]$CDR3.aa))
+
+immdata_10x$data[[1]]
+```
+
+```{r}
+imm_pr <- repClonality(immdata_10x$data, .method = "clonal.prop")
+imm_pr
+
+```
+
+```{r}
+imm_top <- repClonality(immdata_10x$data, .method = "top", .head = c(10, 100, 1000, 3000, 10000))
+imm_top
+```
+
+```{r}
+imm_rare <- repClonality(immdata_10x$data, .method = "rare")
+imm_rare
+```
+
+```{r}
+vis(imm_top)
+```
+
+
+```{r}
+vis(imm_rare)
+
+```
+
+```{r}
+
+```

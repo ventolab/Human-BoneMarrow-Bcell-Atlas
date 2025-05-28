@@ -1,0 +1,793 @@
+---
+title: "Per cell type"
+author: "Skim"
+date: "05/11/2024"
+output: html_document
+---
+
+
+
+```{r}
+
+
+celltype <- read.csv("/lustre/scratch126/cellgen/team292/sk27/tmp/BM_all_Adult_Fetal/BM_all_merged_lognormalize_scVI_cleaned_HSC_Plasma.csv")
+
+
+extract_dandelion_adult <- function(cell_type = "Large_PreB", donor = "CA1"){
+  
+celltype1 <- celltype[grep(cell_type, celltype$Final_annotation_checked), ]
+#celltype2 <- celltype1[grep("CA1", celltype1$Donor_ID), ]
+celltype2 <- subset(celltype1, Donor_ID == donor)
+
+check <- read.csv(paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/", donor, "/", donor, ".tsv"), sep = "\t")
+check_sub <-check[check$cell_id %in% celltype2$Cell_ID, ]
+
+return(check_sub)
+  
+}
+
+
+
+In_house <- read.csv('/nfs/users/nfs_s/sk27/BM_In_house_BCR_meta.csv')
+
+subset(In_house, lane_id == "LEAP_BMrna13238426")
+
+
+
+
+return_sub <- extract_dandelion_adult(cell_type = "Large_PreB", donor = "CA15")
+
+return_sub$sample_id
+
+
+tmp <- read.csv("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Large_PreB/Hrv186/Hrv186.tsv", sep = "\t")
+
+
+check <- read.csv("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Hrv186/Hrv186.tsv", sep = "\t")
+
+check$cell_id2 <- unlist(str_split(check$cell_id, "_", 3))[3]
+check$cell_id2 <- NULL
+
+library(purrr)
+check$cell_id2 <- map(strsplit(check$cell_id, split = "_"), 3)
+check$cell_id2
+
+check_sub <-check[check$cell_id %in% celltype3$Cell_ID, ]
+  
+check <- read.csv("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/CA13/CA13.tsv", sep = "\t")
+
+
+  
+table(celltype$Final_annotation_checked)
+
+celltype1 <- celltype[grep("Early_ProB", celltype$Final_annotation_checked), ]
+celltype2 <- celltype1[grep("CA13", celltype1$Donor_ID), ]
+table(celltype2$Donor_ID)
+celltype3 <- subset(celltype1, Donor_ID == "CA13")
+
+
+check <- read.csv("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/CA1/CA1.tsv", sep = "\t")
+
+
+
+write.table(check3, "/nfs/team292/sk27/HCA_Immdef/immunarch/Donor/CA1/CA1.tsv",row.names=FALSE,sep="\t")
+
+
+
+
+```
+
+
+
+
+
+
+
+```{r}
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Pre_ProB/")
+Pre_ProB <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Early_ProB/")
+Early_ProB <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Late_ProB/")
+Late_ProB <- repLoad(file_path)
+
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Large_PreB/")
+Large_PreB <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Small_PreB/")
+Small_PreB <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Small_PreB/")
+Small_PreB <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Immature_B/")
+Immature_B <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Pre_Naive_B/")
+Pre_Naive_B <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/B1/")
+B1 <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Memory_B/")
+Memory_B <- repLoad(file_path)
+
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor/Cell_type/Plasma/")
+Plasma <- repLoad(file_path)
+```
+
+```{r}
+Large_PreB$data$CA15
+```
+
+```{r}
+B1$data$Hrv186
+```
+
+```{r}
+table(B1$data$Hrv186$Clones)
+```
+
+```{r}
+table(B1$data$Hrv186$Clones)
+```
+
+
+
+```{r}
+div_Pre_ProB <- repDiversity(Pre_ProB$data, "inv.simp")
+div_Early_ProB <- repDiversity(Early_ProB$data, "inv.simp")
+div_Late_ProB <- repDiversity(Late_ProB$data, "inv.simp")
+div_Large_PreB <- repDiversity(Large_PreB$data, "inv.simp")
+div_Small_PreB <- repDiversity(Small_PreB$data, "inv.simp")
+div_Immature_B <- repDiversity(Immature_B$data, "inv.simp")
+div_Pre_Naive_B <- repDiversity(Pre_Naive_B$data, "inv.simp")
+div_B1 <- repDiversity(B1$data, "inv.simp")
+div_Memory_B <- repDiversity(Memory_B$data, "inv.simp")
+div_Plasma <- repDiversity(Plasma$data, "inv.simp")
+
+# add meta information
+div_Pre_ProB$Exp <- c(rep("Adult", 5), rep("Fetal", 11))
+div_Pre_ProB$Exp <- factor(div_Pre_ProB$Exp, levels = c("Fetal", "Adult"))
+div_Pre_ProB$Cell_type <- "Pre_ProB"
+
+div_Early_ProB$Exp <- c(rep("Adult", 5), rep("Fetal", 11))
+div_Early_ProB$Exp <- factor(div_Early_ProB$Exp, levels = c("Fetal", "Adult"))
+div_Early_ProB$Cell_type <- "Early_ProB"
+
+div_Late_ProB$Exp <- c(rep("Adult", 6), rep("Fetal", 11))
+div_Late_ProB$Exp <- factor(div_Late_ProB$Exp, levels = c("Fetal", "Adult"))
+div_Late_ProB$Cell_type <- "Late_ProB"
+
+div_Large_PreB$Exp <- c(rep("Adult", 6), rep("Fetal", 11))
+div_Large_PreB$Exp <- factor(div_Large_PreB$Exp, levels = c("Fetal", "Adult"))
+div_Large_PreB$Cell_type <- "Large_PreB"
+
+div_Small_PreB$Exp <- c(rep("Adult", 5), rep("Fetal", 11))
+div_Small_PreB$Exp <- factor(div_Small_PreB$Exp, levels = c("Fetal", "Adult"))
+div_Small_PreB$Cell_type <- "Small_PreB"
+
+div_Immature_B$Exp <- c(rep("Adult", 6), rep("Fetal", 11))
+div_Immature_B$Exp <- factor(div_Immature_B$Exp, levels = c("Fetal", "Adult"))
+div_Immature_B$Cell_type <- "Immature_B"
+
+div_Pre_Naive_B$Exp <- c(rep("Adult", 6), rep("Fetal", 11))
+div_Pre_Naive_B$Exp <- factor(div_Pre_Naive_B$Exp, levels = c("Fetal", "Adult"))
+div_Pre_Naive_B$Cell_type <- "Pre_Naive_B"
+
+div_B1$Exp <- c(rep("Adult", 5), rep("Fetal", 11))
+div_B1$Exp <- factor(div_B1$Exp, levels = c("Fetal", "Adult"))
+div_B1$Cell_type <- "B1"
+div_B1 <- div_B1[!div_B1$Sample %in% c("CA1","CA2", "CA3", "CA13", "CA15", "CA18"), ]
+
+div_Memory_B$Exp <- c(rep("Adult", 6), rep("Fetal", 11))
+div_Memory_B$Exp <- factor(div_Memory_B$Exp, levels = c("Fetal", "Adult"))
+div_Memory_B$Cell_type <- "Memory_B"
+div_Memory_B <- div_Memory_B[div_Memory_B$Sample %in% c("CA1","CA2", "CA3", "CA13", "CA15", "CA18"), ]
+
+div_Plasma$Exp <- c(rep("Adult", 6), rep("Fetal", 4))
+div_Plasma$Exp <- factor(div_Plasma$Exp, levels = c("Fetal", "Adult"))
+div_Plasma$Cell_type <- "Plasma"
+div_Plasma <- div_Plasma[div_Plasma$Sample %in% c("CA1","CA2", "CA3", "CA13", "CA15", "CA18"), ]
+
+
+div_all <- rbind(div_Pre_ProB, div_Early_ProB, div_Late_ProB, div_Large_PreB, div_Small_PreB, div_Immature_B, div_Pre_Naive_B, div_B1, div_Memory_B, div_Plasma)
+
+div_all$Cell_type <- factor(div_all$Cell_type, levels = c("Pre_ProB", "Early_ProB", "Late_ProB", "Large_PreB", "Small_PreB", "Immature_B", "Pre_Naive_B", "B1", "Memory_B", "Plasma"))
+
+div_all$Exp <- factor(div_all$Exp, levels = c("Fetal", "Adult"))
+
+```
+
+```{r, fig.width= 12, fig.height= 6}
+p1 <- ggplot(div_all, aes(x=Cell_type, y=Value, fill = Exp)) + 
+  geom_boxplot(aes(), alpha = 1, position = position_dodge(preserve = "single")) + #geom_jitter(shape=21, aes(fill=Exp), size = 3, pch=21, color = "black") + 
+  geom_point(position = position_dodge2(0.5, preserve = 'single'),aes(color=Exp)) + 
+  ggtitle(" ") + ylab("Inverse simpson index") + theme_classic() + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text.x  = element_text(size = 24,angle = 90, color = "black", family = "helvetica"),
+        axis.text.y  = element_text(size = 24,  color = "black", family = "helvetica"),
+        
+        #legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+        
+        legend.text = element_text(size=25, family = "helvetica", color = "black"),
+        legend.key.size = unit(1.5, "cm"),
+        legend.key.width = unit(1.5,"cm"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#ff9f1c", "#33658a")) + scale_color_manual(values=c("#ff9f1c", "#33658a")) + 
+  coord_cartesian(ylim = range(div_all$Value) + c(0, 1800))
+#+ 
+  #annotate(geom="text", x=1.6, y=1500, label="p = 0.001", size = 8, family = "helvetica",
+ #             color="black")
+p1
+
+```
+
+```{r, fig.width= 12, fig.height= 7}
+div_all <- rbind(div_Late_ProB, div_Large_PreB, div_Small_PreB, div_Immature_B, div_Pre_Naive_B, div_B1, div_Memory_B, div_Plasma)
+div_all$Cell_type <- factor(div_all$Cell_type, levels = c("Late_ProB", "Large_PreB", "Small_PreB", "Immature_B", "Pre_Naive_B", "B1", "Memory_B", "Plasma"))
+div_all$Exp <- factor(div_all$Exp, levels = c("Fetal", "Adult"))
+
+write.csv(div_all, file = "~/BM_Fetal_Adult/figures/BM_all_diversity_inverse_simpson_index_per_cell_type.csv")
+
+p1 <- ggplot(div_all, aes(x=Cell_type, y=Value, fill = Exp)) + 
+  geom_boxplot(aes(), alpha = 1, position = position_dodge(preserve = "single")) + #geom_jitter(shape=21, aes(fill=Exp), size = 3, pch=21, color = "black") + 
+  #geom_point(position = position_dodge2(0.5, preserve = 'single'),aes(color=Exp)) + 
+  ggtitle(" ") + ylab("Inverse simpson index") + theme_classic() + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text.x  = element_text(size = 24,angle = 90, color = "black", family = "helvetica"),
+        axis.text.y  = element_text(size = 24,  color = "black", family = "helvetica"),
+        
+        #legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+        
+        legend.text = element_text(size=25, family = "helvetica", color = "black"),
+        legend.key.size = unit(1.5, "cm"),
+        legend.key.width = unit(1.5,"cm"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#ff9f1c", "#33658a")) + scale_color_manual(values=c("#ff9f1c", "#33658a")) +
+  annotate(geom="text", x=1, y=300, label="p = 0.02", size = 6, family = "helvetica", color="black") + 
+  annotate(geom="text", x=2, y=1200, label="p = 0.01", size = 6, family = "helvetica", color="black") + 
+  annotate(geom="text", x=5, y=1100, label="p = 0.04", size = 6, family = "helvetica", color="black")
+
+
+
+p1
+
+fit = glm(Value ~ Exp , data=div_Pre_Naive_B)
+summary(fit)
+
+ggsave(filename = "~/BM_Fetal_Adult/figures/BM_all_diversity_inverse_simpson_index_per_cell_type.svg",
+       plot = p1, 
+       scale = 1, width = 12, height = 7, units = "in", device = "svg", 
+       dpi = 300)
+```
+
+
+
+```{r}
+div_div <- repDiversity(Large_PreB$data, "inv.simp")
+div_div$Exp <- c(rep("Adult", 6), rep("Fetal", 11))
+div_div$Exp <- factor(div_div$Exp, levels = c("Fetal", "Adult"))
+
+p1 <- ggplot(div_div, aes(x=Exp, y=Value, fill = Exp)) + 
+  geom_boxplot(aes(),alpha = 1) + geom_jitter(shape=21, position=position_jitter(0.2), aes(col=Exp), size = 3, pch=21, color = "black") + 
+  ggtitle(" ") + ylab("Inverse simpson index") + theme_classic() + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+        
+        legend.text = element_text(size=25, family = "helvetica", color = "black"),
+        legend.key.size = unit(1.5, "cm"),
+        legend.key.width = unit(1.5,"cm"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#ff9f1c", "#33658a")) + scale_color_manual(values=c("#ff9f1c", "#33658a"))  + 
+  annotate(geom="text", x=1.6, y=1500, label="p = 0.001", size = 8, family = "helvetica",
+              color="black")
+p1
+
+
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+imm_ov2 <- repOverlap(Large_PreB$data, .method = "morisita", .verbose = F)
+
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+
+
+```
+
+```{r}
+
+imm_ov2 <- repOverlap(B1$data, .method = "morisita", .verbose = F)
+
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+
+
+```
+
+```{r, fig.width= 15, fig.height= 6}
+# Pre_ProB
+imm_ov.df <- repOverlap(Pre_ProB$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+ov_Pre_ProB <- data.frame("Exp" = c(rep("Adult", 10), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Pre_ProB", 65)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_ov.df[c(2:5),1], imm_ov.df[c(3:5),2], imm_ov.df[c(4:5),3], imm_ov.df[5,4])
+f1 <- c(imm_ov.df[c(7:16),6],
+  imm_ov.df[c(8:16),7],
+  imm_ov.df[c(9:16),8],
+  imm_ov.df[c(10:16),9],
+  imm_ov.df[c(11:16),10],
+  imm_ov.df[c(12:16),11],
+  imm_ov.df[c(13:16),12],
+  imm_ov.df[c(14:16),13],
+  imm_ov.df[c(15:16),14],
+  imm_ov.df[16,15])
+
+# Early_ProB
+imm_ov.df <- repOverlap(Early_ProB$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+ov_Early_ProB <- data.frame("Exp" = c(rep("Adult", 10), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Early_ProB", 65)),
+                          "Value" = c(a1, f1))
+a1 <- c(imm_ov.df[c(2:5),1], imm_ov.df[c(3:5),2], imm_ov.df[c(4:5),3], imm_ov.df[5,4])
+f1 <- c(imm_ov.df[c(7:16),6],
+  imm_ov.df[c(8:16),7],
+  imm_ov.df[c(9:16),8],
+  imm_ov.df[c(10:16),9],
+  imm_ov.df[c(11:16),10],
+  imm_ov.df[c(12:16),11],
+  imm_ov.df[c(13:16),12],
+  imm_ov.df[c(14:16),13],
+  imm_ov.df[c(15:16),14],
+  imm_ov.df[16,15])
+
+# Late_ProB
+imm_ov.df <- repOverlap(Late_ProB$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+
+ov_Late_ProB <- data.frame("Exp" = c(rep("Adult", 15), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Late_ProB", 70)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_ov.df[c(2:6),1], imm_ov.df[c(3:6),2], imm_ov.df[c(4:6),3], imm_ov.df[c(5:6),4], imm_ov.df[6,5])
+f1 <- c(imm_ov.df[c(8:17),7],
+  imm_ov.df[c(9:17),8],
+  imm_ov.df[c(10:17),9],
+  imm_ov.df[c(11:17),10],
+  imm_ov.df[c(12:17),11],
+  imm_ov.df[c(13:17),12],
+  imm_ov.df[c(14:17),13],
+  imm_ov.df[c(15:17),14],
+  imm_ov.df[c(16:17),15],
+  imm_ov.df[17,16])
+
+# Large_PreB
+imm_ov.df <- repOverlap(Large_PreB$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+ov_Large_PreB <- data.frame("Exp" = c(rep("Adult", 15), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Large_PreB", 70)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_ov.df[c(2:6),1], imm_ov.df[c(3:6),2], imm_ov.df[c(4:6),3], imm_ov.df[c(5:6),4], imm_ov.df[6,5])
+f1 <- c(imm_ov.df[c(8:17),7],
+  imm_ov.df[c(9:17),8],
+  imm_ov.df[c(10:17),9],
+  imm_ov.df[c(11:17),10],
+  imm_ov.df[c(12:17),11],
+  imm_ov.df[c(13:17),12],
+  imm_ov.df[c(14:17),13],
+  imm_ov.df[c(15:17),14],
+  imm_ov.df[c(16:17),15],
+  imm_ov.df[17,16])
+
+# Small_PreB
+imm_ov.df <- repOverlap(Small_PreB$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+ov_Small_PreB <- data.frame("Exp" = c(rep("Adult", 10), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Small_PreB", 65)),
+                          "Value" = c(a1, f1))
+a1 <- c(imm_ov.df[c(2:5),1], imm_ov.df[c(3:5),2], imm_ov.df[c(4:5),3], imm_ov.df[5,4])
+f1 <- c(imm_ov.df[c(7:16),6],
+  imm_ov.df[c(8:16),7],
+  imm_ov.df[c(9:16),8],
+  imm_ov.df[c(10:16),9],
+  imm_ov.df[c(11:16),10],
+  imm_ov.df[c(12:16),11],
+  imm_ov.df[c(13:16),12],
+  imm_ov.df[c(14:16),13],
+  imm_ov.df[c(15:16),14],
+  imm_ov.df[16,15])
+
+# Immature_B
+imm_ov.df <- repOverlap(Immature_B$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+ov_Immature_B <- data.frame("Exp" = c(rep("Adult", 15), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Immature_B", 70)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_ov.df[c(2:6),1], imm_ov.df[c(3:6),2], imm_ov.df[c(4:6),3], imm_ov.df[c(5:6),4], imm_ov.df[6,5])
+f1 <- c(imm_ov.df[c(8:17),7],
+  imm_ov.df[c(9:17),8],
+  imm_ov.df[c(10:17),9],
+  imm_ov.df[c(11:17),10],
+  imm_ov.df[c(12:17),11],
+  imm_ov.df[c(13:17),12],
+  imm_ov.df[c(14:17),13],
+  imm_ov.df[c(15:17),14],
+  imm_ov.df[c(16:17),15],
+  imm_ov.df[17,16])
+
+# Pre_Naive_B
+imm_ov.df <- repOverlap(Pre_Naive_B$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+ov_Pre_Naive_B <- data.frame("Exp" = c(rep("Adult", 15), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Pre_Naive_B", 70)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_ov.df[c(2:6),1], imm_ov.df[c(3:6),2], imm_ov.df[c(4:6),3], imm_ov.df[c(5:6),4], imm_ov.df[6,5])
+f1 <- c(imm_ov.df[c(8:17),7],
+  imm_ov.df[c(9:17),8],
+  imm_ov.df[c(10:17),9],
+  imm_ov.df[c(11:17),10],
+  imm_ov.df[c(12:17),11],
+  imm_ov.df[c(13:17),12],
+  imm_ov.df[c(14:17),13],
+  imm_ov.df[c(15:17),14],
+  imm_ov.df[c(16:17),15],
+  imm_ov.df[17,16])
+
+
+# B1
+imm_ov.df <- repOverlap(B1$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+
+ov_B1 <- data.frame("Exp" = c(rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("B1", 55)),
+                          "Value" = c(f1))
+
+f1 <- c(imm_ov.df[c(7:16),6],
+  imm_ov.df[c(8:16),7],
+  imm_ov.df[c(9:16),8],
+  imm_ov.df[c(10:16),9],
+  imm_ov.df[c(11:16),10],
+  imm_ov.df[c(12:16),11],
+  imm_ov.df[c(13:16),12],
+  imm_ov.df[c(14:16),13],
+  imm_ov.df[c(15:16),14],
+  imm_ov.df[16,15])
+
+# Memory_B
+imm_ov.df <- repOverlap(Memory_B$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+
+ov_Memory_B <- data.frame("Exp" = c(rep("Adult", 15)), 
+                          "Cell_type" = c(rep("Memory_B", 15)),
+                          "Value" = c(a1))
+a1 <- c(imm_ov.df[c(2:6),1], imm_ov.df[c(3:6),2], imm_ov.df[c(4:6),3], imm_ov.df[c(5:6),4], imm_ov.df[6,5])
+
+
+# Plasma
+imm_ov.df <- repOverlap(Plasma$data, .method = "morisita", .verbose = F) %>% as.data.frame()
+
+
+ov_Plasma <- data.frame("Exp" = c(rep("Adult", 15)), 
+                          "Cell_type" = c(rep("Plasma", 15)),
+                          "Value" = c(a1))
+a1 <- c(imm_ov.df[c(2:6),1], imm_ov.df[c(3:6),2], imm_ov.df[c(4:6),3], imm_ov.df[c(5:6),4], imm_ov.df[6,5])
+
+
+
+
+# merged
+ov_all <- rbind(ov_Pre_ProB, ov_Early_ProB, ov_Late_ProB, ov_Large_PreB,ov_Small_PreB, ov_Immature_B, ov_Pre_Naive_B, ov_B1, ov_Memory_B, ov_Plasma)
+ov_all$Cell_type <- factor(ov_all$Cell_type , levels = c("Pre_ProB", "Early_ProB", "Late_ProB", "Large_PreB", "Small_PreB", "Immature_B", "Pre_Naive_B", "B1", "Memory_B", "Plasma"))
+
+
+
+fit = glm(Value ~ Exp , data=ov_Pre_Naive_B)
+summary(fit)
+
+
+ov_all$Exp <- factor(ov_all$Exp, levels = c("Fetal", "Adult"))
+
+write.csv(ov_all, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index_per_cell_type.csv")
+
+ggplot(ov_all, aes(x=Cell_type, y=Value, fill = Exp)) + 
+  geom_boxplot(aes(),alpha = 1)  + 
+  annotate(geom="text", x=3, y=1.05, label="p = 0.004", size = 5, family = "helvetica", color="black") +
+  annotate(geom="text", x=4, y=1.05, label="p = 0.04", size = 5, family = "helvetica", color="black") +
+  annotate(geom="text", x=5, y=1.05, label="p = 0.001", size = 5, family = "helvetica", color="black") + 
+  annotate(geom="text", x=6, y=1.05, label="p = 5.4e-7", size = 5, family = "helvetica", color="black")
+
+```
+
+```{r}
+gene_stats()
+
+imm_gu2 <- geneUsage(B1$data, .gene = "hs.ighj", .norm = T)
+imm_gu_js2 <- geneUsageAnalysis(imm_gu2, .method = "js", .verbose = F)
+vis(imm_gu_js2, .title = "Gene usage JS-divergence", .leg.title = "JS", .text.size = 3)
+
+```
+
+```{r}
+imm_gu <- geneUsage(B1$data,.gene = "hs.ighv", .norm = T)
+
+# test
+#imm_gu <- imm_gu[c(1:60), ]
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+
+g2 <- vis(imm_gu_js, .title = "Gene usage JS-divergence", .leg.title = "JS", .text.size = 3)
+g2 <- g2 + ggtitle("Gene usage (JS-divergence)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        legend.title = element_blank(),
+        legend.text = element_text(size=16, family = "helvetica", color = "black"))
+g2
+
+```
+
+```{r, fig.width= 15, fig.height= 6}
+imm_gu <- geneUsage(Pre_ProB$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+
+JS_Pre_ProB <- data.frame("Exp" = c(rep("Adult", 10), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Pre_ProB", 65)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_gu_js.df[c(2:5),1], imm_gu_js.df[c(3:5),2], imm_gu_js.df[c(4:5),3], imm_gu_js.df[5,4])
+f1 <- c(imm_gu_js.df[c(7:16),6],
+  imm_gu_js.df[c(8:16),7],
+  imm_gu_js.df[c(9:16),8],
+  imm_gu_js.df[c(10:16),9],
+  imm_gu_js.df[c(11:16),10],
+  imm_gu_js.df[c(12:16),11],
+  imm_gu_js.df[c(13:16),12],
+  imm_gu_js.df[c(14:16),13],
+  imm_gu_js.df[c(15:16),14],
+  imm_gu_js.df[16,15])
+
+
+imm_gu <- geneUsage(Early_ProB$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+
+JS_Early_ProB <- data.frame("Exp" = c(rep("Adult", 10), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Early_ProB", 65)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_gu_js.df[c(2:5),1], imm_gu_js.df[c(3:5),2], imm_gu_js.df[c(4:5),3], imm_gu_js.df[5,4])
+f1 <- c(imm_gu_js.df[c(7:16),6],
+  imm_gu_js.df[c(8:16),7],
+  imm_gu_js.df[c(9:16),8],
+  imm_gu_js.df[c(10:16),9],
+  imm_gu_js.df[c(11:16),10],
+  imm_gu_js.df[c(12:16),11],
+  imm_gu_js.df[c(13:16),12],
+  imm_gu_js.df[c(14:16),13],
+  imm_gu_js.df[c(15:16),14],
+  imm_gu_js.df[16,15])
+
+# Late_ProB
+imm_gu <- geneUsage(Late_ProB$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+
+JS_Late_ProB <- data.frame("Exp" = c(rep("Adult", 15), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Late_ProB", 70)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_gu_js.df[c(2:6),1], imm_gu_js.df[c(3:6),2], imm_gu_js.df[c(4:6),3], imm_gu_js.df[c(5:6),4], imm_gu_js.df[6,5])
+f1 <- c(imm_gu_js.df[c(8:17),7],
+  imm_gu_js.df[c(9:17),8],
+  imm_gu_js.df[c(10:17),9],
+  imm_gu_js.df[c(11:17),10],
+  imm_gu_js.df[c(12:17),11],
+  imm_gu_js.df[c(13:17),12],
+  imm_gu_js.df[c(14:17),13],
+  imm_gu_js.df[c(15:17),14],
+  imm_gu_js.df[c(16:17),15],
+  imm_gu_js.df[17,16])
+
+# Large PreB
+imm_gu <- geneUsage(Large_PreB$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+JS_Large_PreB <- data.frame("Exp" = c(rep("Adult", 15), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Large_PreB", 70)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_gu_js.df[c(2:6),1], imm_gu_js.df[c(3:6),2], imm_gu_js.df[c(4:6),3], imm_gu_js.df[c(5:6),4], imm_gu_js.df[6,5])
+f1 <- c(imm_gu_js.df[c(8:17),7],
+  imm_gu_js.df[c(9:17),8],
+  imm_gu_js.df[c(10:17),9],
+  imm_gu_js.df[c(11:17),10],
+  imm_gu_js.df[c(12:17),11],
+  imm_gu_js.df[c(13:17),12],
+  imm_gu_js.df[c(14:17),13],
+  imm_gu_js.df[c(15:17),14],
+  imm_gu_js.df[c(16:17),15],
+  imm_gu_js.df[17,16])
+
+# Small_PreB
+imm_gu <- geneUsage(Small_PreB$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+
+JS_Small_PreB <- data.frame("Exp" = c(rep("Adult", 10), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Small_PreB", 65)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_gu_js.df[c(2:5),1], imm_gu_js.df[c(3:5),2], imm_gu_js.df[c(4:5),3], imm_gu_js.df[5,4])
+f1 <- c(imm_gu_js.df[c(7:16),6],
+  imm_gu_js.df[c(8:16),7],
+  imm_gu_js.df[c(9:16),8],
+  imm_gu_js.df[c(10:16),9],
+  imm_gu_js.df[c(11:16),10],
+  imm_gu_js.df[c(12:16),11],
+  imm_gu_js.df[c(13:16),12],
+  imm_gu_js.df[c(14:16),13],
+  imm_gu_js.df[c(15:16),14],
+  imm_gu_js.df[16,15])
+
+# Immature_B
+imm_gu <- geneUsage(Immature_B$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+JS_Immature_B <- data.frame("Exp" = c(rep("Adult", 15), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Immature_B", 70)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_gu_js.df[c(2:6),1], imm_gu_js.df[c(3:6),2], imm_gu_js.df[c(4:6),3], imm_gu_js.df[c(5:6),4], imm_gu_js.df[6,5])
+f1 <- c(imm_gu_js.df[c(8:17),7],
+  imm_gu_js.df[c(9:17),8],
+  imm_gu_js.df[c(10:17),9],
+  imm_gu_js.df[c(11:17),10],
+  imm_gu_js.df[c(12:17),11],
+  imm_gu_js.df[c(13:17),12],
+  imm_gu_js.df[c(14:17),13],
+  imm_gu_js.df[c(15:17),14],
+  imm_gu_js.df[c(16:17),15],
+  imm_gu_js.df[17,16])
+
+# Pre_Naive_B
+# Immature_B
+imm_gu <- geneUsage(Pre_Naive_B$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+JS_Pre_Naive_B <- data.frame("Exp" = c(rep("Adult", 15), rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("Pre_Naive_B", 70)),
+                          "Value" = c(a1, f1))
+
+a1 <- c(imm_gu_js.df[c(2:6),1], imm_gu_js.df[c(3:6),2], imm_gu_js.df[c(4:6),3], imm_gu_js.df[c(5:6),4], imm_gu_js.df[6,5])
+f1 <- c(imm_gu_js.df[c(8:17),7],
+  imm_gu_js.df[c(9:17),8],
+  imm_gu_js.df[c(10:17),9],
+  imm_gu_js.df[c(11:17),10],
+  imm_gu_js.df[c(12:17),11],
+  imm_gu_js.df[c(13:17),12],
+  imm_gu_js.df[c(14:17),13],
+  imm_gu_js.df[c(15:17),14],
+  imm_gu_js.df[c(16:17),15],
+  imm_gu_js.df[17,16])
+
+# B1
+imm_gu <- geneUsage(B1$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+JS_B1 <- data.frame("Exp" = c(rep("Fetal", 55)), 
+                          "Cell_type" = c(rep("B1", 55)),
+                          "Value" = c(f1))
+
+f1 <- c(imm_gu_js.df[c(7:16),6],
+  imm_gu_js.df[c(8:16),7],
+  imm_gu_js.df[c(9:16),8],
+  imm_gu_js.df[c(10:16),9],
+  imm_gu_js.df[c(11:16),10],
+  imm_gu_js.df[c(12:16),11],
+  imm_gu_js.df[c(13:16),12],
+  imm_gu_js.df[c(14:16),13],
+  imm_gu_js.df[c(15:16),14],
+  imm_gu_js.df[16,15])
+
+# Memory_B
+imm_gu <- geneUsage(Memory_B$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+JS_Memory_B <- data.frame("Exp" = c(rep("Adult", 15)), 
+                          "Cell_type" = c(rep("Memory_B", 15)),
+                          "Value" = c(a1))
+a1 <- c(imm_gu_js.df[c(2:6),1], imm_gu_js.df[c(3:6),2], imm_gu_js.df[c(4:6),3], imm_gu_js.df[c(5:6),4], imm_gu_js.df[6,5])
+
+# Plasma
+imm_gu <- geneUsage(Plasma$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+
+JS_Plasma <- data.frame("Exp" = c(rep("Adult", 15)), 
+                          "Cell_type" = c(rep("Plasma", 15)),
+                          "Value" = c(a1))
+a1 <- c(imm_gu_js.df[c(2:6),1], imm_gu_js.df[c(3:6),2], imm_gu_js.df[c(4:6),3], imm_gu_js.df[c(5:6),4], imm_gu_js.df[6,5])
+
+# All
+
+
+
+JS_all <- rbind(JS_Pre_ProB, JS_Early_ProB, JS_Late_ProB, JS_Large_PreB, JS_Small_PreB, JS_Immature_B, JS_Pre_Naive_B, JS_B1, JS_Memory_B, JS_Plasma)
+
+fit = glm(Value ~ Exp , data=JS_Immature_B)
+summary(fit)
+
+JS_all$Cell_type <- factor(JS_all$Cell_type , levels = c("Pre_ProB", "Early_ProB", "Late_ProB", "Large_PreB", "Small_PreB", "Immature_B", "Pre_Naive_B", "B1", "Memory_B", "Plasma"))
+JS_all$Exp <- factor(JS_all$Exp, levels = c("Fetal", "Adult"))
+
+
+write.csv(JS_all, file = "~/BM_Fetal_Adult/figures/BM_all_JS_entropy_per_cell_type.csv")
+
+
+ggplot(JS_all, aes(x=Cell_type, y=Value, fill = Exp)) + 
+  geom_boxplot(aes(),alpha = 1) + 
+  annotate(geom="text", x=1, y=1.05, label="p = 7e-05", size = 5, family = "helvetica", color="black") + 
+  annotate(geom="text", x=2, y=1.05, label="p = 1.1e-08", size = 5, family = "helvetica", color="black") + 
+  annotate(geom="text", x=3, y=1.05, label="p = 2.6e-12", size = 5, family = "helvetica", color="black") +
+  annotate(geom="text", x=4, y=1.05, label="p < 2e-16", size = 5, family = "helvetica", color="black") +
+  annotate(geom="text", x=5, y=1.05, label="p = 1e-11", size = 5, family = "helvetica", color="black") +
+  annotate(geom="text", x=6, y=1.05, label="p = 5e-8", size = 5, family = "helvetica", color="black")
+
+
+```
+
+
+
+
+```{r, fig.width= 15, fig.height= 6}
+ggplot(iris, aes(Species, Petal.Length)) + 
+  theme(axis.text.y = element_text(size = c(setosa = 10, virginica = 20, versicolor = 20))) +
+  coord_flip()
+
+ggplot(iris, aes(Species, Petal.Length)) + 
+  theme(axis.text.y = element_text(family = ifelse(levels(iris$Species)=="setosa","sans","mono"))) +
+  coord_flip()
+
+```
+

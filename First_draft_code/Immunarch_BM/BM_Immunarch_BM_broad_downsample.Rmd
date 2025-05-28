@@ -1,0 +1,180 @@
+---
+title: "Broad downsample (PreB, Immature_B)"
+author: "Skim"
+date: "01/12/2024"
+output: html_document
+---
+
+```{r warning=FALSE, message=FALSE}
+library(immunarch)
+library(stringr)
+library(circlize)
+
+```
+
+## Immature_B + Pre_Naive_B (500 downsample)
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA3","CA15","CA18",
+                                      "F51", "F29",
+                                     "Hrv186","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult",
+                          "Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/Immature_Pre_Naive_B_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/Immature_Pre_Naive_B_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+#immdata_10x
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+#write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index.csv")
+imm_ov2.df <- imm_ov2 %>% as.data.frame()
+write.csv(imm_ov2.df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/Immature_Pre_Naive_B_downsample/overlap.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=6, fig.height=6}
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+div_div.df <- div_div %>% as.data.frame()
+write.csv(div_div.df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/Immature_Pre_Naive_B_downsample/diversity.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_gu <- geneUsage(immdata_10x$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+write.csv(imm_gu_js.df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/Immature_Pre_Naive_B_downsample/imm_gu_js.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+vis(imm_gu_js, .title = "Gene usage JS-divergence", .leg.title = "JS", .text.size = 1.5)
+```
+
+
+
+## Large_PreB + Small_PreB (500 downsample)
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA3","CA18",
+                                     "F45", "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/PreB_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/PreB_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+#immdata_10x
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+#write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index.csv")
+imm_ov2.df <- imm_ov2 %>% as.data.frame()
+write.csv(imm_ov2.df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/PreB_downsample/overlap.csv")
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=6, fig.height=6}
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+div_div.df <- div_div %>% as.data.frame()
+write.csv(div_div.df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/PreB_downsample/diversity.csv")
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_gu <- geneUsage(immdata_10x$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+write.csv(imm_gu_js.df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_Broad_B_lineage_per_Donor/PreB_downsample/imm_gu_js.csv")
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+vis(imm_gu_js, .title = "Gene usage JS-divergence", .leg.title = "JS", .text.size = 1.5)
+```

@@ -1,0 +1,1322 @@
+---
+title: "downsample test"
+author: "Skim"
+date: "27/11/2024"
+output: html_document
+---
+
+```{r warning=FALSE, message=FALSE}
+library(immunarch)
+library(stringr)
+library(circlize)
+
+```
+
+## only B lineage
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA1", "CA2", "CA3","CA13","CA15","CA18",
+                                     "F45", "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult", "Adult", "Adult", 
+                          "Fetal","Fetal","Fetal","Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_only_B_lineage/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_only_B_lineage/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+#immdata_10x
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+#write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+```
+
+
+## Inverse Simpson index
+
+* Decrease in repertoire complexity from donors to recipients as measured by the inverse Simpson score.
+* Comparing repertoire diversity between cells of donors and recipients, as measured by the inverse Simpson score (Figure 3A), we detected a significant decrease of the recipients’ repertoire diversity. 
+
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=6, fig.height=5}
+number_contigs <- read.csv("/home/jovyan/R_Scripts/BM_all_In_vitro_DE_by_edgeR_downsample.csv")
+colnames(number_contigs) <- c("Sample", "contigs")
+check <- dplyr::inner_join(div_div, number_contigs, by = "Sample")
+
+check <- dplyr::inner_join(check, df, by = "Sample")
+ggplot(check, aes(x = contigs, y = Value, col = Study)) + geom_point() 
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+
+
+
+## downsample with CA1 number - including CA1 
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA1", "CA2", "CA3","CA13","CA15","CA18",
+                                     "F45", "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult", "Adult", "Adult", 
+                          "Fetal","Fetal","Fetal","Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+#write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+#write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+```
+
+
+## Inverse Simpson index
+
+* Decrease in repertoire complexity from donors to recipients as measured by the inverse Simpson score.
+* Comparing repertoire diversity between cells of donors and recipients, as measured by the inverse Simpson score (Figure 3A), we detected a significant decrease of the recipients’ repertoire diversity. 
+
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+
+## without CA1
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA3","CA13","CA15","CA18",
+                                     "F45", "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult", "Adult", 
+                          "Fetal","Fetal","Fetal","Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+#write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_downsample_without_CA1/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_downsample_without_CA1/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+#immdata_10x
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+#write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+```
+
+
+## Inverse Simpson index
+
+* Decrease in repertoire complexity from donors to recipients as measured by the inverse Simpson score.
+* Comparing repertoire diversity between cells of donors and recipients, as measured by the inverse Simpson score (Figure 3A), we detected a significant decrease of the recipients’ repertoire diversity. 
+
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+## without CA1, CA13, F45
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA3","CA15","CA18",
+                                     "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult", 
+                          "Fetal","Fetal","Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+#write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_downsample_without_CA1_CA13_F45/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_downsample_without_CA1_CA13_F45/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+#immdata_10x
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+#write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+```
+
+
+## Inverse Simpson index
+
+* Decrease in repertoire complexity from donors to recipients as measured by the inverse Simpson score.
+* Comparing repertoire diversity between cells of donors and recipients, as measured by the inverse Simpson score (Figure 3A), we detected a significant decrease of the recipients’ repertoire diversity. 
+
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+
+## without CA1, CA13, F45 + down1500
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA3","CA15","CA18",
+                                     "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult", 
+                          "Fetal","Fetal","Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+#write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_downsample_without_CA1_CA13_F45_1500/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Donor_without_cell_type_downsample_without_CA1_CA13_F45_1500/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+#immdata_10x
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index_down_1500.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+g1 <- vis(imm_ov2, .text.size = 3, .signif.digits = 2) + geom_text(aes(label = value),  color = "transparent")
+g1 <- g1 + ggtitle("Repertoire overlap (morisita index)") + 
+  theme(plot.title = element_text(size = 18, hjust = 0.5, family = "helvetica"),
+        axis.title = element_blank(),
+        axis.text = element_text(size = 14, color = "black", family = "helvetica"),
+        #legend.title = element_text(size=18, family = "helvetica", color = "black"),
+        legend.title = element_blank(),
+  
+        legend.text = element_text(size=16, family = "helvetica", color = "black")) +
+  geom_text(aes(label = value),  color = "transparent")
+
+g1
+```
+
+
+
+## Exp comparison
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("Adult", "Fetal"),
+               
+                Study = c("Adult",
+                          "Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Exp_Fetal_Adult/metadata.txt", sep = "\t", row.names = FALSE)
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Exp_Fetal_Adult_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Exp_Fetal_Adult/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+#immdata_10x
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+#write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+
+
+## Exp comparison (downsample)
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Exp_Fetal_Adult_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=14, fig.height=14}
+#immdata_10x
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+#write.csv(imm_ov2, file = "~/BM_Fetal_Adult/figures/BM_all_mosisita_index.csv")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+
+if(div_table[1,2]  > 2){
+    print("less_number")   
+}else if(div_table[2,2] < 2){
+    print("less_number")   
+}else{
+    print("skip")
+}
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+
+
+
+## Late_ProB
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA13",
+                                     "F45", "F51", "F50", "F41",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", 
+                          "Fetal","Fetal","Fetal","Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Late_ProB_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Late_ProB_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+imm_ov2
+```
+
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA13 <- imm_ov2[1, c(2)] %>% as.data.frame()
+CA13$Donor_ID <- "CA13"
+CA2 <- imm_ov2[2, c(1)] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+
+F41 <- imm_ov2[3, c(4:12)] %>% as.data.frame()
+F41$Donor_ID <- "F41"
+F45 <- imm_ov2[4, c(3, 5:12)] %>% as.data.frame()
+F45$Donor_ID <- "F45"
+F50 <- imm_ov2[5, c(3:4, 6:12)] %>% as.data.frame()
+F50$Donor_ID <- "F50"
+F51 <- imm_ov2[6, c(3:5, 7:12)] %>% as.data.frame()
+F51$Donor_ID <- "F51"
+
+Hrv186 <- imm_ov2[7, c(3:6, 8:12)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+Hrv187 <- imm_ov2[8, c(3:7, 9:12)] %>% as.data.frame()
+Hrv187$Donor_ID <- "Hrv187" 
+Hrv189 <- imm_ov2[9, c(3:8, 10:12)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_ov2[10, c(3:9, 11:12)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_ov2[11, c(3:10, 12)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_ov2[12, c(3:11)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+overlap <- rbind(CA13,CA2, F41, F45, F50, F51, Hrv186, Hrv187, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+overlap_resulst <- overlap %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+overlap_resulst$Exp <- ifelse(overlap_resulst$Donor_ID %in% c("CA13", "CA18", "CA2", "CA3"), "Adult", "Fetal")
+
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(overlap_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=overlap_resulst)
+summary(fit)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_gu <- geneUsage(immdata_10x$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA13 <- imm_gu_js[1, c(2)] %>% as.data.frame()
+CA13$Donor_ID <- "CA13"
+CA2 <- imm_gu_js[2, c(1)] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+
+F41 <- imm_gu_js[3, c(4:12)] %>% as.data.frame()
+F41$Donor_ID <- "F41"
+F45 <- imm_gu_js[4, c(3, 5:12)] %>% as.data.frame()
+F45$Donor_ID <- "F45"
+F50 <- imm_gu_js[5, c(3:4, 6:12)] %>% as.data.frame()
+F50$Donor_ID <- "F50"
+F51 <- imm_gu_js[6, c(3:5, 7:12)] %>% as.data.frame()
+F51$Donor_ID <- "F51"
+
+Hrv186 <- imm_gu_js[7, c(3:6, 8:12)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+Hrv187 <- imm_gu_js[8, c(3:7, 9:12)] %>% as.data.frame()
+Hrv187$Donor_ID <- "Hrv187" 
+Hrv189 <- imm_gu_js[9, c(3:8, 10:12)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_gu_js[10, c(3:9, 11:12)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_gu_js[11, c(3:10, 12)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_gu_js[12, c(3:11)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+JS <- rbind(CA13,CA2, F41, F45, F50, F51, Hrv186, Hrv187, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+JS_resulst <- JS %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+JS_resulst$Exp <- ifelse(JS_resulst$Donor_ID %in% c("CA13", "CA18", "CA2", "CA3"), "Adult", "Fetal")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(JS_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=JS_resulst)
+summary(fit)
+```
+
+
+## Large_PreB
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA13","CA18","CA3",
+                                     "F45", "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult", 
+                          "Fetal","Fetal","Fetal","Fetal", "Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Large_PreB_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Large_PreB_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+imm_ov2
+```
+
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA13 <- imm_ov2[1, c(2:4)] %>% as.data.frame()
+CA13$Donor_ID <- "CA13"
+CA18 <- imm_ov2[2, c(1,3,4)] %>% as.data.frame()
+CA18$Donor_ID <- "CA18"
+CA2 <- imm_ov2[3, c(1,2,4)] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+CA3 <- imm_ov2[4, c(1,2,3)] %>% as.data.frame()
+CA3$Donor_ID <- "CA3"
+
+F29 <- imm_ov2[5, c(6:15)] %>% as.data.frame()
+F29$Donor_ID <- "F29"
+F41 <- imm_ov2[6, c(5, 7:15)] %>% as.data.frame()
+F41$Donor_ID <- "F41"
+F45 <- imm_ov2[7, c(5:6, 8:15)] %>% as.data.frame()
+F45$Donor_ID <- "F45"
+F50 <- imm_ov2[8, c(5:7, 9:15)] %>% as.data.frame()
+F50$Donor_ID <- "F50"
+F51 <- imm_ov2[9, c(5:8, 10:15)] %>% as.data.frame()
+F51$Donor_ID <- "F51"
+
+Hrv186 <- imm_ov2[10, c(5:9, 11:15)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+Hrv187 <- imm_ov2[11, c(5:10, 12:15)] %>% as.data.frame()
+Hrv187$Donor_ID <- "Hrv187" 
+Hrv189 <- imm_ov2[12, c(5:11, 13:15)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_ov2[13, c(5:12, 14:15)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_ov2[14, c(5:13, 15)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_ov2[15, c(5:14)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+overlap <- rbind(CA13, CA18, CA2, CA3, F29, F41, F45, F50, F51, Hrv186, Hrv187, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+overlap_resulst <- overlap %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+overlap_resulst$Exp <- ifelse(overlap_resulst$Donor_ID %in% c("CA13", "CA18", "CA2", "CA3"), "Adult", "Fetal")
+
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(overlap_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=overlap_resulst)
+summary(fit)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_gu <- geneUsage(immdata_10x$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA13 <- imm_gu_js[1, c(2:4)] %>% as.data.frame()
+CA13$Donor_ID <- "CA13"
+CA18 <- imm_gu_js[2, c(1,3,4)] %>% as.data.frame()
+CA18$Donor_ID <- "CA18"
+CA2 <- imm_gu_js[3, c(1,2,4)] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+CA3 <- imm_gu_js[4, c(1,2,3)] %>% as.data.frame()
+CA3$Donor_ID <- "CA3"
+
+F29 <- imm_gu_js[5, c(6:15)] %>% as.data.frame()
+F29$Donor_ID <- "F29"
+F41 <- imm_gu_js[6, c(5, 7:15)] %>% as.data.frame()
+F41$Donor_ID <- "F41"
+F45 <- imm_gu_js[7, c(5:6, 8:15)] %>% as.data.frame()
+F45$Donor_ID <- "F45"
+F50 <- imm_gu_js[8, c(5:7, 9:15)] %>% as.data.frame()
+F50$Donor_ID <- "F50"
+F51 <- imm_gu_js[9, c(5:8, 10:15)] %>% as.data.frame()
+F51$Donor_ID <- "F51"
+
+Hrv186 <- imm_gu_js[10, c(5:9, 11:15)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+Hrv187 <- imm_gu_js[11, c(5:10, 12:15)] %>% as.data.frame()
+Hrv187$Donor_ID <- "Hrv187" 
+Hrv189 <- imm_gu_js[12, c(5:11, 13:15)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_gu_js[13, c(5:12, 14:15)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_gu_js[14, c(5:13, 15)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_gu_js[15, c(5:14)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+JS <- rbind(CA13, CA18, CA2, CA3, F29, F41, F45, F50, F51, Hrv186, Hrv187, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+JS_resulst <- JS %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+JS_resulst$Exp <- ifelse(JS_resulst$Donor_ID %in% c("CA13", "CA18", "CA2", "CA3"), "Adult", "Fetal")
+
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(JS_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=JS_resulst)
+summary(fit)
+```
+
+
+## Small_PreB
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA15","CA18","CA3",
+                                     "F45", "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult", 
+                          "Fetal","Fetal","Fetal","Fetal", "Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Small_PreB_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Small_PreB_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+imm_ov2
+```
+
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA15 <- imm_ov2[1, c(2:4)] %>% as.data.frame()
+CA15$Donor_ID <- "CA15"
+CA18 <- imm_ov2[2, c(1,3,4)] %>% as.data.frame()
+CA18$Donor_ID <- "CA18"
+CA2 <- imm_ov2[3, c(1,2,4)] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+CA3 <- imm_ov2[4, c(1,2,3)] %>% as.data.frame()
+CA3$Donor_ID <- "CA3"
+
+F29 <- imm_ov2[5, c(6:15)] %>% as.data.frame()
+F29$Donor_ID <- "F29"
+F41 <- imm_ov2[6, c(5, 7:15)] %>% as.data.frame()
+F41$Donor_ID <- "F41"
+F45 <- imm_ov2[7, c(5:6, 8:15)] %>% as.data.frame()
+F45$Donor_ID <- "F45"
+F50 <- imm_ov2[8, c(5:7, 9:15)] %>% as.data.frame()
+F50$Donor_ID <- "F50"
+F51 <- imm_ov2[9, c(5:8, 10:15)] %>% as.data.frame()
+F51$Donor_ID <- "F51"
+
+Hrv186 <- imm_ov2[10, c(5:9, 11:15)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+Hrv187 <- imm_ov2[11, c(5:10, 12:15)] %>% as.data.frame()
+Hrv187$Donor_ID <- "Hrv187" 
+Hrv189 <- imm_ov2[12, c(5:11, 13:15)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_ov2[13, c(5:12, 14:15)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_ov2[14, c(5:13, 15)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_ov2[15, c(5:14)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+overlap <- rbind(CA15, CA18, CA2, CA3, F29, F41, F45, F50, F51, Hrv186, Hrv187, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+overlap_resulst <- overlap %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+overlap_resulst$Exp <- ifelse(overlap_resulst$Donor_ID %in% c("CA15", "CA18", "CA2", "CA3"), "Adult", "Fetal")
+
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(overlap_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=overlap_resulst)
+summary(fit)
+```
+
+## JS divergence
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_gu <- geneUsage(immdata_10x$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA15 <- imm_gu_js[1, c(2:4)] %>% as.data.frame()
+CA15$Donor_ID <- "CA15"
+CA18 <- imm_gu_js[2, c(1,3,4)] %>% as.data.frame()
+CA18$Donor_ID <- "CA18"
+CA2 <- imm_gu_js[3, c(1,2,4)] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+CA3 <- imm_gu_js[4, c(1,2,3)] %>% as.data.frame()
+CA3$Donor_ID <- "CA3"
+
+F29 <- imm_gu_js[5, c(6:15)] %>% as.data.frame()
+F29$Donor_ID <- "F29"
+F41 <- imm_gu_js[6, c(5, 7:15)] %>% as.data.frame()
+F41$Donor_ID <- "F41"
+F45 <- imm_gu_js[7, c(5:6, 8:15)] %>% as.data.frame()
+F45$Donor_ID <- "F45"
+F50 <- imm_gu_js[8, c(5:7, 9:15)] %>% as.data.frame()
+F50$Donor_ID <- "F50"
+F51 <- imm_gu_js[9, c(5:8, 10:15)] %>% as.data.frame()
+F51$Donor_ID <- "F51"
+
+Hrv186 <- imm_gu_js[10, c(5:9, 11:15)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+Hrv187 <- imm_gu_js[11, c(5:10, 12:15)] %>% as.data.frame()
+Hrv187$Donor_ID <- "Hrv187" 
+Hrv189 <- imm_gu_js[12, c(5:11, 13:15)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_gu_js[13, c(5:12, 14:15)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_gu_js[14, c(5:13, 15)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_gu_js[15, c(5:14)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+JS <- rbind(CA15, CA18, CA2, CA3, F29, F41, F45, F50, F51, Hrv186, Hrv187, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+JS_resulst <- JS %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+JS_resulst$Exp <- ifelse(JS_resulst$Donor_ID %in% c("CA15", "CA18", "CA2", "CA3"), "Adult", "Fetal")
+
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(JS_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=JS_resulst)
+summary(fit)
+```
+
+
+## Immature_B
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA15","CA18","CA3","CA13",
+                                     "F45", "F51", "F50", "F41", "F29",
+                                     "Hrv186","Hrv187","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult", "Adult",
+                          "Fetal","Fetal","Fetal","Fetal", "Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Immature_B_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Immature_B_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+imm_ov2
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA13 <- imm_ov2[1, c(2:5)] %>% as.data.frame()
+CA13$Donor_ID <- "CA13"
+CA15 <- imm_ov2[2, c(1, 3:5)] %>% as.data.frame()
+CA15$Donor_ID <- "CA15"
+CA18 <- imm_ov2[3, c(1:2, 4:5)] %>% as.data.frame()
+CA18$Donor_ID <- "CA18"
+CA2 <- imm_ov2[4, c(1:3, 5)] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+CA3 <- imm_ov2[5, c(1:4)] %>% as.data.frame()
+CA3$Donor_ID <- "CA3"
+
+F29 <- imm_ov2[6, c(7:16)] %>% as.data.frame()
+F29$Donor_ID <- "F29"
+F41 <- imm_ov2[7, c(6, 8:16)] %>% as.data.frame()
+F41$Donor_ID <- "F41"
+F45 <- imm_ov2[8, c(6:7, 9:16)] %>% as.data.frame()
+F45$Donor_ID <- "F45"
+F50 <- imm_ov2[9, c(6:8, 10:16)] %>% as.data.frame()
+F50$Donor_ID <- "F50"
+F51 <- imm_ov2[10, c(6:9, 11:16)] %>% as.data.frame()
+F51$Donor_ID <- "F51"
+
+Hrv186 <- imm_ov2[11, c(6:10, 12:16)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+Hrv187 <- imm_ov2[12, c(6:11, 13:16)] %>% as.data.frame()
+Hrv187$Donor_ID <- "Hrv187" 
+Hrv189 <- imm_ov2[13, c(6:12, 14:16)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_ov2[14, c(6:13, 15:16)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_ov2[15, c(6:14, 16)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_ov2[16, c(6:15)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+overlap <- rbind(CA13, CA15, CA18, CA2, CA3, F29, F41, F45, F50, F51, Hrv186, Hrv187, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+overlap_resulst <- overlap %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+overlap_resulst$Exp <- ifelse(overlap_resulst$Donor_ID %in% c("CA15", "CA18", "CA2", "CA3","CA13"), "Adult", "Fetal")
+
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(overlap_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=overlap_resulst)
+summary(fit)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_gu <- geneUsage(immdata_10x$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA13 <- imm_gu_js[1, c(2:5)] %>% as.data.frame()
+CA13$Donor_ID <- "CA13"
+CA15 <- imm_gu_js[2, c(1, 3:5)] %>% as.data.frame()
+CA15$Donor_ID <- "CA15"
+CA18 <- imm_gu_js[3, c(1:2, 4:5)] %>% as.data.frame()
+CA18$Donor_ID <- "CA18"
+CA2 <- imm_gu_js[4, c(1:3, 5)] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+CA3 <- imm_gu_js[5, c(1:4)] %>% as.data.frame()
+CA3$Donor_ID <- "CA3"
+
+F29 <- imm_gu_js[6, c(7:16)] %>% as.data.frame()
+F29$Donor_ID <- "F29"
+F41 <- imm_gu_js[7, c(6, 8:16)] %>% as.data.frame()
+F41$Donor_ID <- "F41"
+F45 <- imm_gu_js[8, c(6:7, 9:16)] %>% as.data.frame()
+F45$Donor_ID <- "F45"
+F50 <- imm_gu_js[9, c(6:8, 10:16)] %>% as.data.frame()
+F50$Donor_ID <- "F50"
+F51 <- imm_gu_js[10, c(6:9, 11:16)] %>% as.data.frame()
+F51$Donor_ID <- "F51"
+
+Hrv186 <- imm_gu_js[11, c(6:10, 12:16)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+Hrv187 <- imm_gu_js[12, c(6:11, 13:16)] %>% as.data.frame()
+Hrv187$Donor_ID <- "Hrv187" 
+Hrv189 <- imm_gu_js[13, c(6:12, 14:16)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_gu_js[14, c(6:13, 15:16)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_gu_js[15, c(6:14, 16)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_gu_js[16, c(6:15)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+JS <- rbind(CA13, CA15, CA18, CA2, CA3, F29, F41, F45, F50, F51, Hrv186, Hrv187, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+JS_resulst <- JS %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+JS_resulst$Exp <- ifelse(JS_resulst$Donor_ID %in% c("CA15", "CA18", "CA2", "CA3","CA13"), "Adult", "Fetal")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(JS_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=JS_resulst)
+summary(fit)
+```
+
+## Pre_Naive_B
+
+```{r warning=FALSE, message=FALSE}
+df = as_tibble(data.frame(Sample = c("CA2", "CA15","CA18","CA13",
+                                     "F29",
+                                     "Hrv186","Hrv190","Hrv189","Hrv191","Hrv192"),
+               
+                Study = c("Adult", "Adult", "Adult", "Adult",
+                          "Fetal",
+                          "Fetal","Fetal","Fetal","Fetal","Fetal")))
+
+write.table(df, "/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Pre_Naive_B_downsample/metadata.txt", sep = "\t", row.names = FALSE)
+```
+
+```{r warning=FALSE, message=FALSE}
+file_path <- paste0("/nfs/team292/sk27/HCA_Immdef/BCR_TCR/immunarch_BM_only/Pre_Naive_B_downsample/")
+immdata_10x <- repLoad(file_path)
+
+```
+
+```{r warning=FALSE, message=FALSE}
+length(immdata_10x$data)
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=10, fig.height=10}
+div_div <- repDiversity(immdata_10x$data, "inv.simp")
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+immdata_10x$meta$Study <- factor(immdata_10x$meta$Study, levels = c("Fetal", "Adult"))
+
+p1 <- vis(div_div, .by = "Study", .meta = immdata_10x$meta)
+
+p1 <- p1 + ggtitle(" ") + ylab("Inverse Simpson index") + 
+  theme(plot.title = element_text(size = 15, hjust = 0.5, family = "helvetica"),
+        axis.title.x = element_blank(),
+        axis.title.y =  element_text(size = 24, color = "black", family = "helvetica"),
+        axis.text = element_text(size = 24, color = "black", family = "helvetica"),
+        legend.title = element_text(size=20, family = "helvetica", color = "black"),
+        legend.text = element_text(size=15, family = "helvetica", color = "black"))  + labs(subtitle = NULL) +
+  scale_fill_manual(values=c("#0077b6", "#f48c06"))
+
+p1
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_ov2 <- repOverlap(immdata_10x$data, .method = "morisita", .verbose = F)
+imm_ov2
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA13 <- imm_ov2[1, c(2:4)] %>% as.data.frame()
+CA13$Donor_ID <- "CA13"
+CA15 <- imm_ov2[2, c(1, 3:4)] %>% as.data.frame()
+CA15$Donor_ID <- "CA15"
+CA18 <- imm_ov2[3, c(1:2, 4)] %>% as.data.frame()
+CA18$Donor_ID <- "CA18"
+CA2 <- imm_ov2[4, c(1:3 )] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+
+
+F29 <- imm_ov2[5, c(6:10)] %>% as.data.frame()
+F29$Donor_ID <- "F29"
+
+
+Hrv186 <- imm_ov2[6, c(5, 7:10)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+
+Hrv189 <- imm_ov2[7, c(5:6, 8:10)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_ov2[8, c(5:7, 9:10)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_ov2[9, c(5:8, 10)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_ov2[10, c(5:9)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+overlap <- rbind(CA13, CA15, CA18, CA2, F29,  Hrv186, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+overlap_resulst <- overlap %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+overlap_resulst$Exp <- ifelse(overlap_resulst$Donor_ID %in% c("CA15", "CA18", "CA2", "CA3","CA13"), "Adult", "Fetal")
+
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(overlap_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=overlap_resulst)
+summary(fit)
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+imm_gu <- geneUsage(immdata_10x$data, "hs.ighv", .norm = T)
+imm_gu_js <- geneUsageAnalysis(imm_gu, .method = "js", .verbose = F)
+imm_gu_js.df <- imm_gu_js %>% as.data.frame()
+```
+
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+CA13 <- imm_gu_js[1, c(2:4)] %>% as.data.frame()
+CA13$Donor_ID <- "CA13"
+CA15 <- imm_gu_js[2, c(1, 3:4)] %>% as.data.frame()
+CA15$Donor_ID <- "CA15"
+CA18 <- imm_gu_js[3, c(1:2, 4)] %>% as.data.frame()
+CA18$Donor_ID <- "CA18"
+CA2 <- imm_gu_js[4, c(1:3 )] %>% as.data.frame()
+CA2$Donor_ID <- "CA2"
+
+
+F29 <- imm_gu_js[5, c(6:10)] %>% as.data.frame()
+F29$Donor_ID <- "F29"
+
+
+Hrv186 <- imm_gu_js[6, c(5, 7:10)] %>% as.data.frame()
+Hrv186$Donor_ID <- "Hrv186"
+
+Hrv189 <- imm_gu_js[7, c(5:6, 8:10)] %>% as.data.frame()
+Hrv189$Donor_ID <- "Hrv189"
+Hrv190 <- imm_gu_js[8, c(5:7, 9:10)] %>% as.data.frame()
+Hrv190$Donor_ID <- "Hrv190"
+Hrv191 <- imm_gu_js[9, c(5:8, 10)] %>% as.data.frame()
+Hrv191$Donor_ID <- "Hrv191"
+Hrv192 <- imm_gu_js[10, c(5:9)] %>% as.data.frame()
+Hrv192$Donor_ID <- "Hrv192"
+
+
+JS <- rbind(CA13, CA15, CA18, CA2, F29,  Hrv186, Hrv189, Hrv190, Hrv191, Hrv192)
+
+
+JS_resulst <- JS %>% group_by(Donor_ID) %>% dplyr::summarise(avg = mean(.)) %>% as.data.frame()
+
+JS_resulst$Exp <- ifelse(JS_resulst$Donor_ID %in% c("CA15", "CA18", "CA2", "CA3","CA13"), "Adult", "Fetal")
+
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+ggplot(JS_resulst, aes(x=Exp, y=avg, color=Exp)) +
+  geom_boxplot()
+```
+
+```{r warning=FALSE, message=FALSE, fig.width=5, fig.height=5}
+fit = glm(avg ~ Exp , data=JS_resulst)
+summary(fit)
+```
