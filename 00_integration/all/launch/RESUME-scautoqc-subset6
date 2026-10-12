@@ -1,0 +1,15 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# remove the metadata line below if there is no metadata 
+
+nextflow run actions/nf-scautoqc/main.nf \
+  -entry subset_new2 \
+  --SAMPLEFILE /nfs/cellgeni/tickets/tic-3729/actions/samples_jan26_invitro.txt \
+  --cr_prefix /lustre/scratch127/cellgen/cellgeni/tickets/tic-3729/data_invitro \
+  --limits_csv /lustre/scratch127/cellgen/cellgeni/bc8/_repos/nf-scautoqc/example_cutoffs_subset.csv \
+  --project_tag invitro2 \
+  --ansi-log false \
+  -latest \
+  -resume

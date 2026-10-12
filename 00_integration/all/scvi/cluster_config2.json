@@ -1,0 +1,10 @@
+{
+  "command": "export LSB_DEFAULTGROUP=cellgeni && bsub -q {cluster.q} -e {cluster.e} -o {cluster.o} -n {cluster.n} -M {cluster.M} {cluster.gpu} -R \"select[mem>{cluster.M}] rusage[mem={cluster.M}] span[hosts=1]\"",
+  "q": "gpu-normal",
+  "e": "cluster_log/scvi_integration.%J.err",
+  "o": "cluster_log/scvi_integration.%J.out",
+  "gpu": "-gpu \"num=1:mode=shared:gmem=8G\"",
+  "n": 1,
+  "M": "650G",
+  "shell": "bash -l -c"
+}

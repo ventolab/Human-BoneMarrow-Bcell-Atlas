@@ -1,0 +1,15 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# remove the metadata line below if there is no metadata 
+
+nextflow run actions/nf-scautoqc/main.nf \
+  -entry subset_new \
+  --SAMPLEFILE /lustre/scratch127/cellgen/cellgeni/tickets/tic-3729/data_teich_3p/samples.csv \
+  --cr_prefix /lustre/scratch127/cellgen/cellgeni/tickets/tic-3729/data_teich_3p \
+  --limits_csv /lustre/scratch127/cellgen/cellgeni/bc8/_repos/nf-scautoqc/example_cutoffs_subset.csv \
+  --project_tag teich_3p \
+  --ansi-log false \
+  -latest \
+  -resume

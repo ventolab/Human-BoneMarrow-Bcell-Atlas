@@ -1,0 +1,16 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# remove the metadata line below if there is no metadata 
+
+nextflow run actions/nf-scautoqc/main.nf \
+  -entry subset \
+  --SAMPLEFILE /nfs/cellgeni/tickets/tic-3729/actions/samples.txt \
+  --cr_prefix /lustre/scratch127/cellgen/cellgeni/tickets/tic-3729/data \
+  --limits_csv /lustre/scratch127/cellgen/cellgeni/bc8/_repos/nf-scautoqc/example_cutoffs_subset.csv \
+  --project_tag BM2 \
+  --batch_key sampleID \
+  --ansi-log false \
+  -latest \
+  -resume

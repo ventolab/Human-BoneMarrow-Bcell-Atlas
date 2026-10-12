@@ -1,0 +1,15 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# remove the metadata line below if there is no metadata 
+
+nextflow run actions/nf-scautoqc/main.nf \
+  -entry subset_new \
+  --SAMPLEFILE /nfs/cellgeni/tickets/tic-3729/actions/samples_dec25_2.txt \
+  --cr_prefix /lustre/scratch127/cellgen/cellgeni/tickets/tic-3888/results/Cellranger \
+  --limits_csv /lustre/scratch127/cellgen/cellgeni/bc8/_repos/nf-scautoqc/example_cutoffs_subset.csv \
+  --project_tag YS-LV-AGM-2 \
+  --ansi-log false \
+  -latest \
+  -resume

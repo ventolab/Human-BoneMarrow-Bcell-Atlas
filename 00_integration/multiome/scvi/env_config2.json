@@ -1,0 +1,12 @@
+{
+  "singularity": {
+    "image": "/nfs/cellgeni/singularity/images/scautoqc-v0.5.0.sif",
+    "gpu": true,
+    "bind": [
+      "$(pwd):$(pwd)"
+    ],
+    "environment": {},
+    "python_path": "python"
+  },
+  "setup": "echo \\$(id) && module load cellgen/singularity"
+}
