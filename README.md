@@ -4,6 +4,8 @@ Notebooks and scripts behind the figures of Vilarrasa-Blasi et al. This reposito
 run** for the paper, tidied up: related notebooks are combined, unused code is removed, and every notebook starts
 with a short description.
 
+**Paper.** Vilarrasa-Blasi, R., Kim, S., Korzhenevich, J. et al. Multi-omics analysis of human bone marrow across fetal and adult stages informs strategies for in vitro B lymphopoiesis. *Nature Genetics* (2026). <https://doi.org/10.1038/s41588-026-02836-z>
+
 ## Layout and run order
 
 Folders are numbered in run order and, inside each folder, notebooks are numbered in run order. A notebook
